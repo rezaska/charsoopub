@@ -90,9 +90,17 @@ export const notify = (chatId, text) =>
 /**
  * Everything since `offset`. Telegram keeps undelivered updates for 24 hours,
  * so a run that fails loses nothing — the next one still sees the taps.
+ *
+ * `message` is listed even though only taps are acted on. allowed_updates is
+ * not a filter applied at read time: Telegram remembers it and stops queueing
+ * the types left out. Asking for callback_query alone meant that after the
+ * first run the bot could no longer see anyone's /start — a new person could
+ * message it, get two delivery ticks, and be silently discarded, which is
+ * precisely what happened while setting this up. Messages are read and thrown
+ * away here, but the offset still advances past them so nothing accumulates.
  */
 export async function taps(offset) {
-  const res = await fetch(`${api("getUpdates")}?offset=${offset + 1}&timeout=0&allowed_updates=["callback_query"]`);
+  const res = await fetch(`${api("getUpdates")}?offset=${offset + 1}&timeout=0&allowed_updates=${encodeURIComponent('["message","callback_query"]')}`);
   const json = await res.json().catch(() => ({}));
   if (!json.ok) return { items: [], highest: offset };
   let highest = offset;
