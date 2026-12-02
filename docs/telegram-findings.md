@@ -1,8 +1,17 @@
 # What the Telegram channel reveals
 
-Read from `t.me/s/charsoopub` on 2026-11-09. Channel name **نشر چارسو**,
-332 subscribers, 17 posts between Nov 2025 and Nov 2026 — roughly one a month.
-Latest post 2026-11-03.
+**Superseded 2026-12-02.** The original read saw only the first page —
+17 posts, Nov 2025 to Nov 2026 — and concluded from it that the catalogue had
+stalled. Paging back through the whole channel gives **482 posts from
+2020-06-27 to 2026-12-01**, which is where issues 9, 10 and 11 and seven books
+came from. They are now in `src/content/`.
+
+`t.me/s/<channel>?before=<id>` pages backwards; the `data-before` attribute on
+each page gives the next id. Worth remembering: a single page of a Telegram
+channel is not the channel.
+
+The sections below are the original 2026-11-09 read, kept because the reasoning
+still holds.
 
 This matters less as a feed to mirror than as **proof the catalogue on this site
 is a year out of date**. Everything below is missing from `src/content/`.
