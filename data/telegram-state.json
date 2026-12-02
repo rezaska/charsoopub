@@ -2,6 +2,21 @@
   "_comment": "Watcher state. lastPostId: highest channel post already seen. pending: drafts sent to Telegram awaiting a tap. lastUpdateId: highest Telegram update consumed, so taps are never read twice.",
   "channel": "charsoopub",
   "lastPostId": 1410,
-  "lastUpdateId": 0,
-  "pending": {}
+  "lastUpdateId": 198583582,
+  "pending": {
+    "1410": {
+      "kind": "issue",
+      "data": {
+        "number": 12,
+        "play": null
+      },
+      "label": "شماره‌ی 12",
+      "date": "2026-12-01",
+      "images": [
+        "https://cdn4.telesco.pe/file/eBEIidUY86NO6YgXcSXZFjyiBO5TIXBv_vN55-0V66lbOJt9zbkBZPiqeCogHb-ULkoQfR2vTUxlnJ6__N4wENlPdQCISwWi6OrZUFBcl2MvlithnKKsZOJuyks0JJ_rXkZxFIrTi3xkcPWzILXTmVOx8g9KmrTiw0Ev0CZQLMLAU4ALdiVPmQrfk6VgSex_vd4JJmL8WWdR3_LqyvY1reUNzTRfSntmLAaZFQY3xGcHq-KOoO78rmSWDryJyw4yb4HVHSaGFCi-GJRMTIrVZn5m59jcN2eoDYGBy5yyo_Mpa4B9SX913_o7yjyP5HfrCcFVinys-TTbTHv3yxg93A.jpg"
+      ],
+      "hasPhoto": true,
+      "messageId": 5
+    }
+  }
 }

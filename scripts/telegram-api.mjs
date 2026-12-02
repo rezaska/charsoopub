@@ -34,19 +34,43 @@ export const sendDraft = (chatId, text, postId) =>
     },
   });
 
-export const sendPhotoDraft = (chatId, photo, caption, postId) =>
-  call("sendPhoto", {
-    chat_id: chatId,
-    photo,
-    caption,
-    parse_mode: "HTML",
-    reply_markup: {
-      inline_keyboard: [[
-        { text: "✅ منتشر کن", callback_data: `ok:${postId}` },
-        { text: "❌ نه", callback_data: `no:${postId}` },
-      ]],
-    },
-  });
+/**
+ * The cover has to be uploaded, not linked.
+ *
+ * Telegram's own CDN serves the channel's images from cdn*.telesco.pe, but the
+ * Bot API cannot fetch those URLs — sendPhoto answers "failed to get HTTP URL
+ * content". So the bytes are pulled here and posted as a file. If that fails
+ * for any reason the draft still goes out as text, because losing the picture
+ * is better than losing the card.
+ */
+export async function sendPhotoDraft(chatId, photoUrl, caption, postId) {
+  const keyboard = {
+    inline_keyboard: [[
+      { text: "✅ منتشر کن", callback_data: `ok:${postId}` },
+      { text: "❌ نه", callback_data: `no:${postId}` },
+    ]],
+  };
+  try {
+    const img = await fetch(photoUrl, { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!img.ok) throw new Error(`cdn ${img.status}`);
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    form.append("caption", caption);
+    form.append("parse_mode", "HTML");
+    form.append("reply_markup", JSON.stringify(keyboard));
+    form.append("photo", new Blob([await img.arrayBuffer()]), "cover.jpg");
+    const res = await fetch(api("sendPhoto"), { method: "POST", body: form });
+    const json = await res.json().catch(() => ({}));
+    if (!json.ok) throw new Error(json.description ?? `http ${res.status}`);
+    return json.result;
+  } catch (e) {
+    console.log(`[telegram] cover not sent (${e.message}); sending text only`);
+    return call("sendMessage", {
+      chat_id: chatId, text: caption, parse_mode: "HTML",
+      disable_web_page_preview: true, reply_markup: keyboard,
+    });
+  }
+}
 
 /** Stops the spinner on her button. Telegram sulks if this never comes. */
 export const ackTap = (id, text) =>
