@@ -1,0 +1,56 @@
+name: Watch Telegram
+
+# Once a day. Nothing runs between times — a machine starts, this takes a few
+# seconds, and it is gone. The publisher tags a post (#سایت_خبر، #سایت_کتاب،
+# #سایت_فصلنامه) and the next run adds it; untagged posts are ignored.
+#
+# State is a file in the repo, so a missed or failed run costs nothing: the
+# next one resumes from the last post actually handled, not from "yesterday".
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # 10:00 Tehran, give or take GitHub's queue
+  workflow_dispatch: # so it can be run by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch-telegram
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check the channel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: watch
+        run: node scripts/watch-telegram.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      # The push triggers the existing Build workflow, which deploys. Committing
+      # the state file on every run also keeps the repo active, so GitHub does
+      # not disable this schedule after 60 quiet days.
+      - name: Commit anything new
+        run: |
+          git config user.name "charsoo-watcher"
+          git config user.email "noreply@charsoo-mag.ir"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "Add tagged posts from the Telegram channel
+
+          Written by scripts/watch-telegram.mjs. Drafts only: an issue's season,
+          year and accent colour are printed on the cover, never in the post, so
+          they are left for the publisher to set in the panel."
+            git push
+          fi

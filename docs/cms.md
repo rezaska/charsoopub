@@ -201,6 +201,51 @@ Anything of that kind belongs behind `import.meta.env.DEV`, or in `docs/`. The
 site went live on 2026-11-26 with five book pages whose entire body was such a
 note; they read as unfinished to a visitor and said nothing a reader wanted.
 
+## The channel watcher
+
+A scheduled job reads the Telegram channel once a day and adds tagged posts to
+the site. The publisher marks a post when she writes it:
+
+```
+#سایت_خبر        a news item
+#سایت_کتاب       a book
+#سایت_فصلنامه    an issue of the quarterly
+```
+
+**Untagged posts are ignored**, which is the safe direction — forgetting a tag
+means nothing happens and she can still use the panel. Nothing untagged can
+reach the site by accident.
+
+The tag is the approval. She decides while writing, in context, rather than
+answering a prompt later.
+
+### What it can and cannot read
+
+Patterns in `scripts/telegram-parse.mjs` were derived from the 482 posts
+imported by hand on 2026-12-02. Titles are quoted consistently («…»), and
+نوشتهٔ / ترجمهٔ introduce the author and translator, so books parse well.
+
+**An issue's season, year and accent colour exist only on the cover image.** No
+post has ever stated them. Issue 12's post names only its توفیق‌الحکیم dossier,
+which reads exactly like the issue's subject but is not — the real theme is on
+the cover. The parser leaves the theme blank rather than guessing wrong, and
+every record it writes carries `needsReview` or `coverNeedsOriginal`.
+
+So the watcher gets news items right on its own and lands books and issues as
+drafts. It exists so nothing is ever missed again — the catalogue went a year
+stale because nobody was watching — not to replace her judgement.
+
+Re-announcements are normal (pre-order, then published, then a launch event),
+so it refuses to add an issue number or a book title that already exists.
+
+### Running and repairing it
+
+`node scripts/watch-telegram.mjs --dry-run` reports without writing. The
+Actions tab has a **Run workflow** button for an off-schedule check.
+
+`data/telegram-state.json` holds the highest post id handled. Lower it to make
+the watcher reconsider recent posts; raise it to skip some.
+
 ## Sharing a link on Telegram
 
 Every page carries a preview card: the wordmark on the house accent, the same
