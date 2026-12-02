@@ -171,6 +171,21 @@ async function addIssue(post, parsed) {
   return { path, label: `شماره‌ی ${parsed.number}${parsed.play ? ` — ${parsed.play}` : ""}` };
 }
 
+/**
+ * An excerpt of the post in her own words.
+ *
+ * She wrote the post, so the card has to show enough of it for her to know
+ * which one it is. Without this she sees only our reading of it and has to
+ * take on trust that the right post was picked up.
+ */
+function excerpt(text) {
+  const t = text.replace(/#[\w\u0600-\u06FF_]+/g, "").replace(/\s+/g, " ").trim();
+  if (!t) return null;
+  return t.length > 220 ? `${t.slice(0, 215).replace(/\s\S*$/, "")}…` : t;
+}
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 /** A short, readable summary of what we think the post is. */
 function describe(kind, d) {
   if (kind === "news") return `<b>خبر</b>\n${d.title}${d.summary ? `\n\n${d.summary}` : ""}`;
@@ -248,7 +263,8 @@ const main = async () => {
     const label = kind === "issue"
       ? `شماره‌ی ${toFa(parsed.data.number)}`
       : parsed.data.title;
-    const body = describe(kind, parsed.data);
+    const quote = excerpt(post.text);
+    const body = describe(kind, parsed.data) + (quote ? `\n\n<blockquote>${esc(quote)}</blockquote>` : "");
     const hasPhoto = Boolean(post.images[0]);
     const msg = hasPhoto
       ? await sendPhotoDraft(chatId, post.images[0], body, post.id)
