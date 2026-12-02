@@ -6,7 +6,7 @@ season: "تابستان"
 year: 1404
 cover: "/covers/issues/issue-11-dolls-house.jpg"
 accent: "#8B892B"
-price: 490000
+price: null
 coverNeedsOriginal: true
 toc:
   - kind: "ویژه‌نامه"

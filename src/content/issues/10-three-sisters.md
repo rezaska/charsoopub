@@ -6,7 +6,7 @@ season: "تابستان"
 year: 1403
 cover: "/covers/issues/issue-10-three-sisters.jpg"
 accent: "#D08C5D"
-price: 270000
+price: null
 coverNeedsOriginal: true
 toc:
   - kind: "شعر"

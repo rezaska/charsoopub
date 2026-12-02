@@ -15,8 +15,10 @@ const { number, play, cover, accent } = Astro.props;
   {cover && <img src={url(cover)} alt={`جلد ویژه‌نامه‌ی ${play}`} width="520" height="680" loading="lazy" />}
   <span class="band"></span>
   <span class="meta">
-    <span class="n num">{fa(number)}</span>
-    <span class="t card-title">{play}</span>
+    <span class="line">
+      <span class="n num">{fa(number)}</span>
+      <span class="t card-title">{play}</span>
+    </span>
     <span class="s">{seasonLabel(number)}</span>
   </span>
 </a>
@@ -31,8 +33,15 @@ const { number, play, cover, accent } = Astro.props;
     box-shadow: var(--cover-ring), 0 1px 2px rgb(0 0 0 / 0.1), 0 10px 24px rgb(0 0 0 / 0.12);
   }
   .band { height: 3px; background: var(--a); border-radius: 2px; }
-  .meta { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  /* Number and title on one line, season on the next — the same shape as a
+     book card's title over its author. The season used to be pushed to the
+     far edge with margin-inline-start:auto, which held only while the title
+     fitted on one line; a long one wrapped and left the season stranded
+     against the opposite margin. Stacking makes every card start at the
+     same edge whatever the title's length. */
+  .meta { display: flex; flex-direction: column; gap: 0.2rem; }
+  .line { display: flex; align-items: baseline; gap: 0.5rem; }
   .n { font-weight: 900; color: var(--a); font-size: var(--s-1); }
   .t { font-weight: 700; font-size: var(--s-0); }
-  .s { font-size: var(--s--1); color: var(--ink-faint); margin-inline-start: auto; }
+  .s { font-size: var(--s--1); color: var(--ink-faint); }
 </style>

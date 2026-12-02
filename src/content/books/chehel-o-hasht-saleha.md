@@ -4,7 +4,7 @@ author: "مرداد عباس‌پور"
 form: "مجموعه داستان"
 origin: "تألیف"
 cover: "/covers/books/chehel-o-hasht-saleha.jpg"
-price: 175000
+price: null
 year: 1404
 order: 28
 needsReview: true

@@ -4,7 +4,7 @@ author: "فاطمه حیدری"
 form: "مجموعه داستان"
 origin: "تألیف"
 cover: "/covers/books/kuliha-barnemigardand.jpg"
-price: 65000
+price: null
 pages: 96
 year: 1402
 order: 24

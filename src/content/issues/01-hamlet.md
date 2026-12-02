@@ -6,7 +6,7 @@ season: "بهار"
 year: 1396
 cover: "/covers/issues/issue-01-hamlet.jpg"
 accent: "#01FF80"
-price: 15000
+price: null
 toc:
   - kind: "سرمقاله"
     title: "هملت در جهان، هملت در ایران"

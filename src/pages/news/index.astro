@@ -19,11 +19,16 @@ const items = (await getCollection("news")).sort((a, b) => {
 
     <ul class="items">
       {items.map((n) => (
-        <li class:list={["item", { "no-image": !n.data.image }]}>
+        <li class="item">
           <a href={url(`/news/${n.id}/`)}>
-            {n.data.image && (
-              <img src={url(n.data.image)} alt="" width="220" height="150" loading="lazy" />
-            )}
+            {/* The column is rendered whether or not there is a picture, so
+                every headline begins at the same edge. An item without one
+                leaves the cell empty rather than widening into it. */}
+            <div class="thumb">
+              {n.data.image && (
+                <img src={url(n.data.image)} alt="" width="220" height="150" loading="lazy" />
+              )}
+            </div>
             <div class="text">
               <time datetime={n.data.date.toISOString().slice(0, 10)}>
                 {shamsi(n.data.date)}
@@ -62,9 +67,10 @@ const items = (await getCollection("news")).sort((a, b) => {
   .item img {
     width: 100%; aspect-ratio: 4 / 3; object-fit: contain; object-position: top;
   }
-  /* With no thumbnail the text takes the whole row instead of the
-     narrow image column. */
-  .item.no-image a { grid-template-columns: 1fr; }
+  /* An empty thumb adds no height of its own, so an item without a picture
+     is simply a shorter row — not a differently-shaped one. */
+  .thumb { min-width: 0; }
+  @media (max-width: 560px) { .thumb:empty { display: none; } }
   .text { display: flex; flex-direction: column; gap: 0.35rem; }
   time { font-size: var(--s--1); color: var(--ink-faint); }
   .item h2 { font-size: var(--s-1); line-height: 1.5; transition: color 0.15s ease; }

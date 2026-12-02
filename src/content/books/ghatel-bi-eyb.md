@@ -5,7 +5,7 @@ translator: "حسین یعقوبی"
 form: "نظریه و پژوهش"
 origin: "ترجمه"
 cover: "/covers/books/ghatel-bi-eyb.jpg"
-price: 385000
+price: null
 year: 1404
 order: 29
 needsReview: true

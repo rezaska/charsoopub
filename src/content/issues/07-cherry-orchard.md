@@ -4,7 +4,7 @@ play: "باغ آلبالو"
 playwright: "آنتون چخوف"
 cover: "/covers/issues/issue-07-cherry-orchard.jpg"
 accent: "#73973B"
-price: 60000
+price: null
 toc:
   - kind: "نمایشنامه"
     title: "نمایشنامه‌ای از علی شمس"

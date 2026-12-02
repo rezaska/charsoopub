@@ -4,7 +4,7 @@ author: "احمد آرام"
 form: "نمایشنامه"
 origin: "تألیف"
 cover: "/covers/books/do-namayeshname-aram.jpg"
-price: 108000
+price: null
 pages: 156
 year: 1402
 order: 25

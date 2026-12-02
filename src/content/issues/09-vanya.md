@@ -6,7 +6,7 @@ season: "بهار"
 year: 1402
 cover: "/covers/issues/issue-09-vanya.jpg"
 accent: "#642C32"
-price: 345000
+price: null
 coverNeedsOriginal: true
 toc:
   - kind: "شعر"
