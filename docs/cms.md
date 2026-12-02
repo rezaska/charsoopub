@@ -243,10 +243,18 @@ so it refuses to add an issue number or a book title that already exists.
 `node scripts/watch-telegram.mjs --dry-run` reports without writing. The
 Actions tab has a **Run workflow** button for an off-schedule check.
 
-There is no notification by default: she tags, it appears. The bot message is
-optional and dormant — the script sends one only if `TELEGRAM_CHAT_ID` is set
-as a repository secret, so adding it later turns messages on with no code
-change.
+### She approves each one
+
+Tagging queues a post; it does not publish it. Within about fifteen minutes the
+bot sends her the draft — the cover, and what we think the post says — with two
+buttons, **✅ منتشر کن** and **❌ نه**. Nothing reaches the site until she taps.
+
+The fifteen-minute schedule *is* the response time. Without a server there is no
+webhook, so each run asks Telegram what has been tapped since the last one.
+Daily would have meant tapping today and seeing it tomorrow.
+
+Tapping **نه** drops it and it is never asked about again. A message that has
+been answered has its buttons removed, so an old one cannot be tapped twice.
 
 What is **not** silent is a post she tagged that could not be read. That would
 otherwise be invisible to her — nothing appears and there is no way to know

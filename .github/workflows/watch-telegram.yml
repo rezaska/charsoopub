@@ -1,15 +1,20 @@
 name: Watch Telegram
 
-# Once a day. Nothing runs between times — a machine starts, this takes a few
-# seconds, and it is gone. The publisher tags a post (#سایت_خبر، #سایت_کتاب،
-# #سایت_فصلنامه) and the next run adds it; untagged posts are ignored.
+# Every fifteen minutes. Nothing runs between times — a machine starts, this
+# takes a few seconds, and it is gone.
+#
+# The frequency is the response time, not a cost. Approvals cannot arrive by
+# webhook without a server, so each run asks Telegram what has been tapped
+# since the last one. Daily would have meant tagging a post today and seeing it
+# tomorrow, which is slower than not asking at all.
 #
 # State is a file in the repo, so a missed or failed run costs nothing: the
-# next one resumes from the last post actually handled, not from "yesterday".
+# next one resumes from the last post and the last tap actually handled.
+# Telegram holds undelivered taps for 24 hours, so they survive an outage too.
 
 on:
   schedule:
-    - cron: "30 6 * * *" # 10:00 Tehran, give or take GitHub's queue
+    - cron: "*/15 * * * *"
   workflow_dispatch: # so it can be run by hand from the Actions tab
 
 permissions:
@@ -21,7 +26,7 @@ concurrency:
 
 jobs:
   watch:
-    name: Check the channel
+    name: Check the channel and any approvals
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

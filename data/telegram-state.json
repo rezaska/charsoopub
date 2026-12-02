@@ -1,5 +1,7 @@
 {
-  "_comment": "Highest Telegram post id already handled. Seeded 2026-12-02 with everything up to this point, since that history was imported by hand.",
+  "_comment": "Watcher state. lastPostId: highest channel post already seen. pending: drafts sent to Telegram awaiting a tap. lastUpdateId: highest Telegram update consumed, so taps are never read twice.",
   "channel": "charsoopub",
-  "lastPostId": 1410
+  "lastPostId": 1410,
+  "lastUpdateId": 0,
+  "pending": {}
 }

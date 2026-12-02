@@ -1,29 +1,36 @@
 /**
- * Watches the publisher's Telegram channel and adds tagged posts to the site.
+ * Watches the publisher's Telegram channel and puts tagged posts on the site,
+ * once she has approved each one.
  *
- * Runs once a day from GitHub Actions. There is no server: a machine starts,
- * this runs for a few seconds, and it is gone. State lives in
- * data/telegram-state.json, so a missed or failed run loses nothing — the next
- * one picks up from the last post actually handled.
+ * Runs every fifteen minutes from GitHub Actions. There is no server: a
+ * machine starts, this takes a few seconds, and it is gone. Because approvals
+ * cannot arrive by webhook without one, each run asks Telegram what happened
+ * since last time. The schedule is therefore the response time — she taps, and
+ * the site changes within about a quarter of an hour.
  *
- * The publisher marks a post for the site with a tag:
+ * She marks a post for the site when she writes it:
  *
  *   #سایت_خبر        a news item
  *   #سایت_کتاب       a book
  *   #سایت_فصلنامه    an issue of the quarterly
  *
  * Untagged posts are ignored. That is the safe direction: forgetting a tag
- * means nothing happens, and she can still add it through the CMS. There is
- * no way for an untagged post to reach the site by accident.
+ * means nothing happens, and nothing untagged can reach the site by accident.
  *
- * Everything written here is a draft. See scripts/telegram-parse.mjs for what
- * a post's text can and cannot tell us — the short version is that an issue's
- * season, year and accent colour exist only on the cover image, so an issue
- * lands incomplete and flagged for her to finish.
+ * Each run does two things:
+ *
+ *   1. new tagged post  → send her the draft with منتشر کن / نه
+ *   2. a tap since last → publish it, or drop it
+ *
+ * Everything written is a draft. See scripts/telegram-parse.mjs for what a
+ * post's text can and cannot give: the short version is that an issue's
+ * season, year and accent colour are printed on the cover and appear in no
+ * post, so an issue lands incomplete and flagged for the panel.
  */
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tagOf, parseBook, parseIssue, parseNews, slugify } from "./telegram-parse.mjs";
+import { sendDraft, sendPhotoDraft, ackTap, settle, notify, taps } from "./telegram-api.mjs";
 
 const CHANNEL = "charsoopub";
 const STATE = "data/telegram-state.json";
@@ -164,23 +171,71 @@ async function addIssue(post, parsed) {
   return { path, label: `شماره‌ی ${parsed.number}${parsed.play ? ` — ${parsed.play}` : ""}` };
 }
 
-async function notify(text) {
-  if (!token || !chatId) { console.log("[watch] no bot credentials; skipping the message"); return; }
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-  });
-  if (!res.ok) console.log(`[watch] telegram said ${res.status}`);
+/** A short, readable summary of what we think the post is. */
+function describe(kind, d) {
+  if (kind === "news") return `<b>خبر</b>\n${d.title}${d.summary ? `\n\n${d.summary}` : ""}`;
+  if (kind === "book")
+    return [
+      "<b>کتاب</b>",
+      d.title,
+      d.author ? `نویسنده: ${d.author}` : null,
+      d.translator ? `مترجم: ${d.translator}` : null,
+      `قالب: ${d.form}`,
+    ].filter(Boolean).join("\n");
+  return [
+    "<b>شماره‌ی فصلنامه</b>",
+    `شماره: ${d.number}`,
+    d.play ? `ویژه‌نامه‌ی: ${d.play}` : "ویژه‌نامه: مشخص نشد",
+    "",
+    "<i>فصل، سال و رنگ شاخص روی جلد است و در متن پست نیامده — بعد از انتشار در پنل اضافه کنید.</i>",
+  ].join("\n");
 }
 
 const main = async () => {
   const state = JSON.parse(await readFile(STATE, "utf8"));
+  state.pending ??= {};
+  state.lastUpdateId ??= 0;
+
+  if (!token || !chatId) {
+    console.error("[watch] approval is on but TELEGRAM_BOT_TOKEN/CHAT_ID are missing");
+    process.exit(1);
+  }
+
+  /* ---- 1. anything she has tapped since the last run ---------------- */
+  const { items, highest } = await taps(state.lastUpdateId);
+  const published = [], dropped = [];
+  for (const tap of items) {
+    const item = state.pending[tap.postId];
+    if (!item) { await ackTap(tap.tapId, "این مورد دیگر در صف نیست"); continue; }
+    if (tap.verb === "no") {
+      delete state.pending[tap.postId];
+      dropped.push(item.label);
+      await ackTap(tap.tapId, "نادیده گرفته شد");
+      await settle(tap.chatId, tap.messageId, `❌ <s>${item.label}</s>\nمنتشر نشد.`, item.hasPhoto);
+      continue;
+    }
+    const post = { id: Number(tap.postId), date: item.date, images: item.images };
+    const made =
+      item.kind === "news" ? await addNews(post, item.data)
+      : item.kind === "book" ? await addBook(post, item.data)
+      : await addIssue(post, item.data);
+    delete state.pending[tap.postId];
+    await ackTap(tap.tapId, made?.duplicate ? "از قبل در سایت هست" : "منتشر شد");
+    if (made?.duplicate) {
+      await settle(tap.chatId, tap.messageId, `ℹ️ ${item.label}\nاز قبل در سایت موجود است.`, item.hasPhoto);
+    } else if (made) {
+      published.push(made.label);
+      await settle(tap.chatId, tap.messageId, `✅ ${item.label}\nتا چند دقیقه‌ی دیگر روی سایت است.`, item.hasPhoto);
+    }
+  }
+  state.lastUpdateId = highest;
+
+  /* ---- 2. new tagged posts, sent for approval ----------------------- */
   const posts = await fetchPosts();
   const fresh = posts.filter((p) => p.id > state.lastPostId);
   console.log(`[watch] ${posts.length} on the page, ${fresh.length} newer than ${state.lastPostId}`);
 
-  const added = [], skipped = [];
+  let asked = 0, unreadable = [];
   for (const post of fresh) {
     const kind = tagOf(post.text);
     if (!kind) continue;
@@ -188,52 +243,43 @@ const main = async () => {
       kind === "news" ? parseNews(post.text)
       : kind === "book" ? parseBook(post.text)
       : parseIssue(post.text);
-    if (!parsed.ok) { skipped.push(`${post.id}: ${parsed.why}`); continue; }
-    const made =
-      kind === "news" ? await addNews(post, parsed.data)
-      : kind === "book" ? await addBook(post, parsed.data)
-      : await addIssue(post, parsed.data);
-    if (made?.duplicate) { skipped.push(`${post.id}: ${made.duplicate}`); continue; }
-    if (made) added.push({ kind, ...made });
+    if (!parsed.ok) { unreadable.push(`${post.id}: ${parsed.why}`); continue; }
+
+    const label = kind === "issue"
+      ? `شماره‌ی ${parsed.data.number}`
+      : parsed.data.title;
+    const body = describe(kind, parsed.data);
+    const hasPhoto = Boolean(post.images[0]);
+    const msg = hasPhoto
+      ? await sendPhotoDraft(chatId, post.images[0], body, post.id)
+      : await sendDraft(chatId, body, post.id);
+    state.pending[post.id] = {
+      kind, data: parsed.data, label, date: post.date,
+      images: post.images, hasPhoto, messageId: msg?.message_id,
+    };
+    asked++;
   }
 
-  const highest = posts.at(-1)?.id ?? state.lastPostId;
-  if (!dryRun && highest > state.lastPostId) {
-    state.lastPostId = highest;
+  const newest = posts.at(-1)?.id ?? state.lastPostId;
+  if (!dryRun) {
+    if (newest > state.lastPostId) state.lastPostId = newest;
     await writeFile(STATE, `${JSON.stringify(state, null, 2)}\n`);
   }
 
-  for (const a of added) console.log(`[watch] + ${a.kind}: ${a.path}`);
-  for (const s of skipped) console.log(`[watch] ! could not parse ${s}`);
+  for (const p of published) console.log(`[watch] published ${p}`);
+  for (const d of dropped) console.log(`[watch] dropped ${d}`);
+  if (asked) console.log(`[watch] asked about ${asked} post(s)`);
+  for (const u of unreadable) console.log(`[watch] ! could not read ${u}`);
 
-  if (added.length) {
-    const lines = added.map((a) => `• ${a.kind}: ${a.label}`).join("\n");
-    await notify(
-      `Added to charsoo-mag.ir:\n\n${lines}\n\n` +
-      `Live in a minute or two. Anything that needs correcting — the cover, ` +
-      `an issue's season or colour — is in the panel: https://panel.charsoo-mag.ir`
-    );
-  } else if (skipped.length) {
-    await notify(`A tagged post could not be read automatically:\n\n${skipped.join("\n")}\n\nPlease add it in the panel: https://panel.charsoo-mag.ir`);
-  }
+  if (unreadable.length)
+    await notify(chatId, `⚠️ پستی برچسب خورده بود ولی خوانده نشد:\n${unreadable.join("\n")}\n\nلطفاً از پنل اضافه کنید: https://panel.charsoo-mag.ir`);
 
-  console.log(added.length || skipped.length ? "[watch] done" : "[watch] nothing tagged");
-
-  /*
-   * A post she tagged but we could not read is the one failure that must not
-   * be quiet: she would see nothing appear and have no way to know why. With
-   * no bot message configured, the way to reach someone is to fail the run —
-   * GitHub emails the repository owner. Reported after the commit step so
-   * whatever did parse is still saved.
-   */
-  if (process.env.GITHUB_OUTPUT) {
-    await writeFile(
-      process.env.GITHUB_OUTPUT,
-      `changed=${added.length > 0}\nunreadable=${skipped.length}\n` +
-        `detail=${skipped.join(" | ").replace(/\n/g, " ").slice(0, 400)}\n`,
-      { flag: "a" },
-    );
-  }
+  if (process.env.GITHUB_OUTPUT)
+    await writeFile(process.env.GITHUB_OUTPUT,
+      `changed=${published.length > 0 || asked > 0 || dropped.length > 0}\n` +
+      `unreadable=${unreadable.length}\n` +
+      `detail=${unreadable.join(" | ").replace(/\n/g, " ").slice(0, 400)}\n`,
+      { flag: "a" });
 };
 
 main().catch((e) => { console.error("[watch]", e.message); process.exit(1); });
