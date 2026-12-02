@@ -237,6 +237,7 @@ const main = async () => {
     delete state.pending[tap.postId];
     await ackTap(tap.tapId, made?.duplicate ? "از قبل در سایت هست" : "منتشر شد");
     if (made?.duplicate) {
+      console.log(`[watch] already present, nothing written: ${made.duplicate}`);
       await settle(tap.chatId, tap.messageId, `ℹ️ ${item.label}\nاز قبل در سایت موجود است.`, item.hasPhoto);
     } else if (made) {
       published.push(made.label);
@@ -264,7 +265,16 @@ const main = async () => {
       ? `شماره‌ی ${toFa(parsed.data.number)}`
       : parsed.data.title;
     const quote = excerpt(post.text);
-    const body = describe(kind, parsed.data) + (quote ? `\n\n<blockquote>${esc(quote)}</blockquote>` : "");
+    /*
+     * Say that the tap takes a while. Without a server the answer comes from
+     * the next scheduled run, by which time Telegram's own "button pressed"
+     * popup has long expired — so the tap looks like it did nothing at all.
+     * The message changing is the real confirmation; this says to wait for it.
+     */
+    const body =
+      describe(kind, parsed.data) +
+      (quote ? `\n\n<blockquote>${esc(quote)}</blockquote>` : "") +
+      "\n\n<i>بعد از زدن دکمه تا چند دقیقه طول می‌کشد؛ وقتی انجام شد همین پیام تغییر می‌کند.</i>";
     const hasPhoto = Boolean(post.images[0]);
     const msg = hasPhoto
       ? await sendPhotoDraft(chatId, post.images[0], body, post.id)
@@ -282,6 +292,7 @@ const main = async () => {
     await writeFile(STATE, `${JSON.stringify(state, null, 2)}\n`);
   }
 
+  console.log(`[watch] taps read: ${items.length}`);
   for (const p of published) console.log(`[watch] published ${p}`);
   for (const d of dropped) console.log(`[watch] dropped ${d}`);
   if (asked) console.log(`[watch] asked about ${asked} post(s)`);
