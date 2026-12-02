@@ -3,5 +3,20 @@
   "channel": "charsoopub",
   "lastPostId": 1410,
   "lastUpdateId": 198583582,
-  "pending": {}
+  "pending": {
+    "1410": {
+      "kind": "issue",
+      "data": {
+        "number": 12,
+        "play": "ملاقات بانوی سالخورده"
+      },
+      "label": "شماره‌ی ۱۲",
+      "date": "2026-12-01",
+      "images": [
+        "https://cdn4.telesco.pe/file/ZNt-HUvDfKQJ2rMBc8DW4F0MFuT9PKoi9khnQ57zvUi5cjZXwdJ94fZcWHG7TDkFD8jFSDkjP-1HkxBNVXyO51SgDZ-uwUasIdygi0Q3ho63to0QSg1Fieinr_NdD4uDcnoDhDaleStJCI-YpCAM-CxMKdt4Yf-undlaqs_cwrUp-7KdrWWXXam4ifGC7RwHsbtcqXHjb66SJ_st7sP3Efb7x71DoxYm0L-dFAF50rhRJhgRkB-IlRHf_3uKqFZvOzQOWhgsz67bGv3hvbYhZ_C6ScBUWJ2ON0hobvB0v5xncXPqFrtQhzrnGx7wVrBZhR4sChBYaGTHPN-ynQVyIw.jpg"
+      ],
+      "hasPhoto": true,
+      "messageId": 8
+    }
+  }
 }
