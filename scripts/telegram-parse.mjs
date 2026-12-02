@@ -48,6 +48,9 @@ const digits = (s) =>
   s.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 
+/** ASCII digits → Persian, so the bot's messages read like the site does. */
+export const toFa = (v) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
 /** The tags the publisher adds to mark a post for the site. */
 export const TAGS = {
   "#سایت_خبر": "news",

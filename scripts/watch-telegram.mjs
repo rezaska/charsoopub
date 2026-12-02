@@ -29,7 +29,7 @@
  */
 import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { tagOf, parseBook, parseIssue, parseNews, slugify } from "./telegram-parse.mjs";
+import { tagOf, parseBook, parseIssue, parseNews, slugify, toFa } from "./telegram-parse.mjs";
 import { sendDraft, sendPhotoDraft, ackTap, settle, notify, taps } from "./telegram-api.mjs";
 
 const CHANNEL = "charsoopub";
@@ -184,7 +184,7 @@ function describe(kind, d) {
     ].filter(Boolean).join("\n");
   return [
     "<b>شماره‌ی فصلنامه</b>",
-    `شماره: ${d.number}`,
+    `شماره: ${toFa(d.number)}`,
     d.play ? `ویژه‌نامه‌ی: ${d.play}` : "ویژه‌نامه: مشخص نشد",
     "",
     "<i>فصل، سال و رنگ شاخص روی جلد است و در متن پست نیامده — بعد از انتشار در پنل اضافه کنید.</i>",
@@ -246,7 +246,7 @@ const main = async () => {
     if (!parsed.ok) { unreadable.push(`${post.id}: ${parsed.why}`); continue; }
 
     const label = kind === "issue"
-      ? `شماره‌ی ${parsed.data.number}`
+      ? `شماره‌ی ${toFa(parsed.data.number)}`
       : parsed.data.title;
     const body = describe(kind, parsed.data);
     const hasPhoto = Boolean(post.images[0]);
