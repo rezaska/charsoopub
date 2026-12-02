@@ -5,6 +5,13 @@ import IssueCard from "../../components/IssueCard.astro";
 import { fa } from "../../lib/fa";
 
 const issues = (await getCollection("issues")).sort((a, b) => b.data.number - a.data.number);
+
+/**
+ * The highest issue number, not how many we hold. Issues 9 to 11 are missing
+ * from this repo but were published, so counting rows would under-report the
+ * magazine's own history — and say something untrue on a public page.
+ */
+const published = Math.max(...issues.map((e) => e.data.number));
 ---
 
 <Base title="فصلنامه‌ی پیام چارسو" description="آرشیو شماره‌های فصلنامه‌ی تخصصی سینما و تئاتر پیام چارسو">
@@ -14,7 +21,7 @@ const issues = (await getCollection("issues")).sort((a, b) => b.data.number - a.
       <p>
         فصلنامه‌ی تخصصی تئاتر و سینمای پیام چارسو در زمستان ۱۳۹۵ موفق به اخذ پروانه‌ی
         انتشار به شماره‌ی ۷۸۸۷۵ با گستره‌ی سراسری به دو زبان فارسی و انگلیسی از
-        وزارت فرهنگ و ارشاد اسلامی گردید. تاکنون {fa(issues.length)} شماره منتشر شده است.
+        وزارت فرهنگ و ارشاد اسلامی گردید. تاکنون {fa(published)} شماره منتشر شده است.
       </p>
     </header>
     <div class="grid cover-grid">
