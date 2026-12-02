@@ -218,9 +218,22 @@ const main = async () => {
   }
 
   console.log(added.length || skipped.length ? "[watch] done" : "[watch] nothing tagged");
-  // Tells the workflow whether there is anything to commit.
-  if (process.env.GITHUB_OUTPUT)
-    await writeFile(process.env.GITHUB_OUTPUT, `changed=${added.length > 0}\n`, { flag: "a" });
+
+  /*
+   * A post she tagged but we could not read is the one failure that must not
+   * be quiet: she would see nothing appear and have no way to know why. With
+   * no bot message configured, the way to reach someone is to fail the run —
+   * GitHub emails the repository owner. Reported after the commit step so
+   * whatever did parse is still saved.
+   */
+  if (process.env.GITHUB_OUTPUT) {
+    await writeFile(
+      process.env.GITHUB_OUTPUT,
+      `changed=${added.length > 0}\nunreadable=${skipped.length}\n` +
+        `detail=${skipped.join(" | ").replace(/\n/g, " ").slice(0, 400)}\n`,
+      { flag: "a" },
+    );
+  }
 };
 
 main().catch((e) => { console.error("[watch]", e.message); process.exit(1); });

@@ -54,3 +54,14 @@ jobs:
           they are left for the publisher to set in the panel."
             git push
           fi
+
+      # Last, so anything that did parse is already committed. A tagged post we
+      # could not read is the one quiet failure worth making loud: she sees
+      # nothing appear and has no way to know why. Failing here sends GitHub's
+      # own email, with no bot involved.
+      - name: Flag anything tagged that could not be read
+        if: steps.watch.outputs.unreadable != '0' && steps.watch.outputs.unreadable != ''
+        run: |
+          echo "::error::${{ steps.watch.outputs.unreadable }} tagged post(s) could not be read: ${{ steps.watch.outputs.detail }}"
+          echo "Add them through the panel: https://panel.charsoo-mag.ir"
+          exit 1

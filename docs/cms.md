@@ -243,6 +243,16 @@ so it refuses to add an issue number or a book title that already exists.
 `node scripts/watch-telegram.mjs --dry-run` reports without writing. The
 Actions tab has a **Run workflow** button for an off-schedule check.
 
+There is no notification by default: she tags, it appears. The bot message is
+optional and dormant — the script sends one only if `TELEGRAM_CHAT_ID` is set
+as a repository secret, so adding it later turns messages on with no code
+change.
+
+What is **not** silent is a post she tagged that could not be read. That would
+otherwise be invisible to her — nothing appears and there is no way to know
+why — so the run fails and GitHub emails the repository owner. Whatever did
+parse is committed first, so a single unreadable post never blocks the rest.
+
 `data/telegram-state.json` holds the highest post id handled. Lower it to make
 the watcher reconsider recent posts; raise it to skip some.
 
