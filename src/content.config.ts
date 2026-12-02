@@ -56,12 +56,17 @@ const issues = defineCollection({
     year: z.number().optional(),
     cover: z.string().optional(),
     /**
-     * The whole design system. Sampled from the printed colour band;
-     * the issue page themes itself from this one value.
+     * Sampled from the printed colour band; the issue page themes itself from
+     * this one value. Optional, defaulting to the house colour — it is the one
+     * field that cannot be read from a post's text, only from the cover image,
+     * so requiring it would mean no issue could ever be added automatically.
+     * An issue added without one simply looks like the rest until someone
+     * sets it.
      */
     accent: z
       .string()
-      .regex(/^#[0-9A-Fa-f]{6}$/, "Use a six-digit hex colour, e.g. #C83A4D"),
+      .regex(/^#[0-9A-Fa-f]{6}$/, "Use a six-digit hex colour, e.g. #C83A4D")
+      .default("#C83A4D"),
     price: z.number().nullable().default(null),
     /** True where the recovered cover is below usable web resolution. */
     coverNeedsOriginal: z.boolean().default(false),
