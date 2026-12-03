@@ -1,7 +1,8 @@
 {
-  "_comment": "Watcher state. lastPostId: highest channel post already seen. pending: drafts sent to Telegram awaiting a tap. lastUpdateId: highest Telegram update consumed, so taps are never read twice.",
+  "_comment": "Watcher state. lastPostId: highest channel post seen. holding: tagged posts found but not yet shown to her — cards go out at 23:00 and 07:00 Tehran. pending: cards sent, awaiting a tap. lastUpdateId: highest Telegram update consumed.",
   "channel": "charsoopub",
   "lastPostId": 1410,
   "lastUpdateId": 198583586,
-  "pending": {}
+  "pending": {},
+  "holding": {}
 }

@@ -186,6 +186,23 @@ function excerpt(text) {
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/**
+ * When cards may be sent, in the publisher's own hours.
+ *
+ * She asked to be shown new posts at 11pm and 7am rather than whenever one
+ * appears, so a post found at noon waits. Taps are not gated by this: a run
+ * every fifteen minutes still acts on her answer, because waiting half a day
+ * to publish something she has already approved would be absurd.
+ *
+ * Iran dropped daylight saving in 2022, but Intl is asked for the zone rather
+ * than assuming the offset, so this keeps working if that ever changes.
+ */
+const SEND_HOURS = [23, 7];
+const tehranHour = () =>
+  Number(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tehran", hour: "numeric", hour12: false,
+  }).format(new Date()));
+
 /** A short, readable summary of what we think the post is. */
 function describe(kind, d) {
   if (kind === "news") return `<b>خبر</b>\n${d.title}${d.summary ? `\n\n${d.summary}` : ""}`;
@@ -209,6 +226,7 @@ function describe(kind, d) {
 const main = async () => {
   const state = JSON.parse(await readFile(STATE, "utf8"));
   state.pending ??= {};
+  state.holding ??= {};
   state.lastUpdateId ??= 0;
 
   if (!token || !chatId) {
@@ -246,12 +264,12 @@ const main = async () => {
   }
   state.lastUpdateId = highest;
 
-  /* ---- 2. new tagged posts, sent for approval ----------------------- */
+  /* ---- 2. new tagged posts go into the holding queue ---------------- */
   const posts = await fetchPosts();
   const fresh = posts.filter((p) => p.id > state.lastPostId);
   console.log(`[watch] ${posts.length} on the page, ${fresh.length} newer than ${state.lastPostId}`);
 
-  let asked = 0, unreadable = [];
+  let unreadable = [];
   for (const post of fresh) {
     const kind = tagOf(post.text);
     if (!kind) continue;
@@ -260,7 +278,22 @@ const main = async () => {
       : kind === "book" ? parseBook(post.text)
       : parseIssue(post.text);
     if (!parsed.ok) { unreadable.push(`${post.id}: ${parsed.why}`); continue; }
+    state.holding[post.id] = { kind, data: parsed.data, date: post.date, images: post.images, text: post.text };
+  }
 
+  /* ---- 3. at her hours, send whatever is holding -------------------- */
+  const hour = tehranHour();
+  const sendNow = SEND_HOURS.includes(hour);
+  const waiting = Object.keys(state.holding).length;
+  let asked = 0;
+
+  if (waiting && !sendNow)
+    console.log(`[watch] ${waiting} waiting; Tehran is ${hour}:00, cards go at ${SEND_HOURS.join(" and ")}`);
+
+  for (const [postId, held] of sendNow ? Object.entries(state.holding) : []) {
+    const { kind, data: parsedData } = held;
+    const post = { id: Number(postId), text: held.text, images: held.images, date: held.date };
+    const parsed = { data: parsedData };
     const label = kind === "issue"
       ? `شماره‌ی ${toFa(parsed.data.number)}`
       : parsed.data.title;
@@ -283,6 +316,7 @@ const main = async () => {
       kind, data: parsed.data, label, date: post.date,
       images: post.images, hasPhoto, messageId: msg?.message_id,
     };
+    delete state.holding[postId];
     asked++;
   }
 

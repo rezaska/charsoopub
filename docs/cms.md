@@ -249,9 +249,20 @@ Tagging queues a post; it does not publish it. Within about fifteen minutes the
 bot sends her the draft — the cover, and what we think the post says — with two
 buttons, **✅ منتشر کن** and **❌ نه**. Nothing reaches the site until she taps.
 
-The fifteen-minute schedule *is* the response time. Without a server there is no
-webhook, so each run asks Telegram what has been tapped since the last one.
-Daily would have meant tapping today and seeing it tomorrow.
+**Cards go out at 23:00 and 07:00 Tehran**, not whenever a post appears. A
+tagged post found at noon waits in `holding` until the evening. She asked for
+this: she wants to be shown things at her own hours, not interrupted.
+
+**Taps are not gated that way.** The job still runs every fifteen minutes and
+acts on her answer whenever it comes — making her wait half a day to publish
+something she had already approved would be absurd. So the two halves have
+different clocks on purpose: showing is twice a day, acting is continuous.
+
+The fifteen-minute schedule *is* the response time for a tap. Without a server
+there is no webhook, so each run asks Telegram what has been tapped since the
+last one. Her tap also cannot be acknowledged with Telegram's own popup — that
+expires long before the next run — so the card's own text changes instead, and
+says so.
 
 Tapping **نه** drops it and it is never asked about again. A message that has
 been answered has its buttons removed, so an old one cannot be tapped twice.
