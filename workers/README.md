@@ -27,21 +27,40 @@ A tap **must** be forwarded whole. Setting a webhook disables `getUpdates`
 completely, so a tap cannot be fetched afterwards — if the relay drops it, it
 is gone.
 
+## Two places to put it
+
+`telegram-relay.js` for Cloudflare Workers, `relay.php` for her cPanel. They
+do the same thing; pick whichever is less trouble.
+
+| | Cloudflare | her cPanel |
+|---|---|---|
+| new account | yes | no — already paid for |
+| HTTPS | provided | already there, real certificate |
+| reachable by Telegram | certainly | **untested** — an Iranian host |
+| extra moving part | another service | one file next to the panel |
+
+The cPanel route avoids a new account, and the hosting is paid for either way.
+The open question is whether Telegram's servers can reach it. `getWebhookInfo`
+answers that within a minute of pointing Telegram at it, so it is worth trying
+first rather than guessing.
+
 ## Setting it up
 
 1. **Add the bot to the channel as an admin.** Without this Telegram sends no
    `channel_post` at all, and nothing here fires. Read access is enough.
 
-2. **Deploy the worker.** Cloudflare dashboard → Workers → Create → paste
-   `telegram-relay.js`. Note the `*.workers.dev` URL.
+2. **Put the relay somewhere.** Either Cloudflare dashboard → Workers →
+   Create → paste `telegram-relay.js`, or upload `relay.php` to the
+   `panel.charsoo-mag.ir` document root. Note the URL.
 
-3. **Give it three secrets** (Settings → Variables, encrypted):
+3. **Give it three values.** On Cloudflare these are encrypted variables; on
+   cPanel they go in `relay-config.php` beside the script:
 
    | name | value |
    |---|---|
-   | `REPO` | `rezaska/charsoopub` |
-   | `GITHUB_TOKEN` | fine-grained PAT, this repo only, **Contents: read & write** |
-   | `TELEGRAM_SECRET` | any long random string; used again in step 4 |
+   | `REPO` / `repo` | `rezaska/charsoopub` |
+   | `GITHUB_TOKEN` / `token` | fine-grained PAT, this repo only, **Contents: read & write** |
+   | `TELEGRAM_SECRET` / `secret` | any long random string; used again in step 4 |
 
 4. **Point Telegram at it**, with the same secret:
 
