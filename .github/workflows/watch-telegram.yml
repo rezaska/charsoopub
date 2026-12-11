@@ -17,9 +17,19 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch: # so it can be run by hand from the Actions tab
 
+  # Pushed here by the Cloudflare relay the moment Telegram has something.
+  # telegram-post: she posted — go and read the channel.
+  # telegram-tap:  she pressed a button — the tap itself is in the payload,
+  #                because a live webhook makes getUpdates unusable.
+  repository_dispatch:
+    types: [telegram-post, telegram-tap]
+
 permissions:
   contents: write
 
+# Runs must not overlap: two at once would both read the state file and the
+# second would clobber the first's commit. Queued, never cancelled — a
+# cancelled run would drop a tap that cannot be fetched again.
 concurrency:
   group: watch-telegram
   cancel-in-progress: false
@@ -40,6 +50,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TAP: ${{ github.event.client_payload.tap }}
 
       # The push triggers the existing Build workflow, which deploys. Committing
       # the state file on every run also keeps the repo active, so GitHub does

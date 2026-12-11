@@ -238,8 +238,24 @@ const main = async () => {
     process.exit(1);
   }
 
-  /* ---- 1. anything she has tapped since the last run ---------------- */
-  const { items, highest } = await taps(state.lastUpdateId);
+  /* ---- 1. anything she has tapped ----------------------------------- */
+  /*
+   * Two ways a tap arrives, and only one of them works at a time. Setting a
+   * webhook disables getUpdates outright — Telegram offers one or the other —
+   * so once the relay is live the tap is handed to us by the workflow and
+   * polling is dead. taps() fails harmlessly in that state, which keeps the
+   * scheduled run useful as a backstop for finding posts.
+   */
+  const handed = process.env.TELEGRAM_TAP;
+  let items = [], highest = state.lastUpdateId;
+  if (handed) {
+    const t = JSON.parse(handed);
+    const [verb, postId] = String(t.data ?? "").split(":");
+    items = [{ tapId: t.tapId, verb, postId, messageId: t.messageId, chatId: t.chatId }];
+    console.log(`[watch] tap handed over by the relay: ${t.data}`);
+  } else {
+    ({ items, highest } = await taps(state.lastUpdateId));
+  }
   const published = [], dropped = [];
   for (const tap of items) {
     const item = state.pending[tap.postId];

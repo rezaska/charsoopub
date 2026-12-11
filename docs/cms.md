@@ -238,6 +238,19 @@ stale because nobody was watching — not to replace her judgement.
 Re-announcements are normal (pre-order, then published, then a launch event),
 so it refuses to add an issue number or a book title that already exists.
 
+### Why Telegram pushes rather than being polled
+
+GitHub's scheduler is not dependable enough to be the clock. A cron asking for
+every fifteen minutes fires roughly **twice a day** on a free public repo, at
+arbitrary times. Measured over six days in December 2026 — during which a
+tagged post sat unseen, because no run landed inside its send window.
+
+So a Cloudflare worker receives Telegram's push and pokes this repository.
+`workers/README.md` has the setup and the trade-off. The scheduled run stays
+on as a backstop for finding posts, but note that **a live webhook disables
+`getUpdates` entirely**, so the cron can no longer read taps — only the relay
+can.
+
 ### Running and repairing it
 
 `node scripts/watch-telegram.mjs --dry-run` reports without writing. The
