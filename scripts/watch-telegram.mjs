@@ -187,17 +187,21 @@ function excerpt(text) {
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * When cards may be sent, in the publisher's own hours.
+ * Quiet hours, rather than send windows.
  *
- * She asked to be shown new posts at 11pm and 7am rather than whenever one
- * appears, so a post found at noon waits. Taps are not gated by this: a run
- * every fifteen minutes still acts on her answer, because waiting half a day
- * to publish something she has already approved would be absurd.
+ * This began as "only send at 23:00 and 07:00", which she asked for. It did
+ * not survive contact with GitHub's scheduler: a cron set to every fifteen
+ * minutes actually fires about twice a day on a free public repository, at
+ * arbitrary times. Over six days exactly one run landed inside a one-hour
+ * window, so a tagged post sat unseen for a day and would have sat there
+ * indefinitely. A narrow window needs a dependable clock, and there isn't one.
  *
- * Iran dropped daylight saving in 2022, but Intl is asked for the zone rather
- * than assuming the offset, so this keeps working if that ever changes.
+ * So the rule is inverted: send as soon as a post is found, unless it is the
+ * middle of the night in Tehran, in which case hold until morning. She is not
+ * woken, and nothing can rot in the queue waiting for a coincidence.
  */
-const SEND_HOURS = [23, 7];
+const QUIET_UNTIL = 7; // Tehran hour when it is polite to resume
+const QUIET_FROM = 0;
 const tehranHour = () =>
   Number(new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Tehran", hour: "numeric", hour12: false,
@@ -283,12 +287,12 @@ const main = async () => {
 
   /* ---- 3. at her hours, send whatever is holding -------------------- */
   const hour = tehranHour();
-  const sendNow = SEND_HOURS.includes(hour);
+  const sendNow = !(hour >= QUIET_FROM && hour < QUIET_UNTIL);
   const waiting = Object.keys(state.holding).length;
   let asked = 0;
 
   if (waiting && !sendNow)
-    console.log(`[watch] ${waiting} waiting; Tehran is ${hour}:00, cards go at ${SEND_HOURS.join(" and ")}`);
+    console.log(`[watch] ${waiting} waiting; Tehran is ${hour}:00, holding until ${QUIET_UNTIL}:00`);
 
   for (const [postId, held] of sendNow ? Object.entries(state.holding) : []) {
     const { kind, data: parsedData } = held;
