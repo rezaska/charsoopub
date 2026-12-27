@@ -1,7 +1,7 @@
 {
   "_comment": "Watcher state. lastPostId: highest channel post seen. holding: tagged posts found but not yet shown to her — cards go out at 23:00 and 07:00 Tehran. pending: cards sent, awaiting a tap. lastUpdateId: highest Telegram update consumed.",
   "channel": "charsoopub",
-  "lastPostId": 1416,
+  "lastPostId": 1418,
   "lastUpdateId": 198583586,
   "pending": {
     "1412": {
@@ -18,5 +18,19 @@
       "messageId": 12
     }
   },
-  "holding": {}
+  "holding": {
+    "1417": {
+      "kind": "news",
+      "data": {
+        "title": "⭕️ ⭕️اطلاعیهٔ چارسوی سیزدهم",
+        "summary": "⭕️ویژه‌نامهٔ در انتظار گودو⭕️",
+        "body": "⭕️ویژه‌نامهٔ در انتظار گودو⭕️\nاین شماره، شمارهٔ سیزدهم است و قرار گذاشتیم دربارهٔ «در انتظار گودو» حرف بزنیم. بخش آزاد هم مثل همیشه سرِ جایش هست؛ بخشی که این بار، بیش از همیشه، پر و پیمان است.\nمثل شمارهٔ قبل، مصاحبه‌‌هایی داریم؛ نمایشنامه‌ای از علیرضا کوشک جلالی؛ و چار‌سوی داستان هم پر خواهد بود از داستان‌های خوب و خواندنی. پرونده‌ای را هم به خسرو حکیم‌رابط اختصاص داده‌ایم که امیدواریم به بار بنشیند.\nاگر مطلبی دارید و دوست دارید همراه ما باشید، آن را برایمان ایمیل کنید. از طریق همان ایمیل با شما در تماس خواهیم بود.\nارادت و مهر\n#فصلنامه_پیام_چارسو\n@charsoopub"
+      },
+      "date": "2026-12-27",
+      "images": [
+        "https://cdn4.telesco.pe/file/HtgzQfYrAMsjp5nMyEppdZ0z6CC9qKXmc2SxcIu8R1Bmd8Tr4gAXp0JuISA-c5N6tDERuBSy7ccnjYyPH0WpC8VjDNh_Y6edpyMOw5bBDrdVrRUaPlL3BoaZh9HUC7ON56nwKRu_GFO7gmHW2qfju6lzrhfQadHztT26rpwNWi7I55GEUuGF9tqLhFdwr4JU0ra8c1VEC7Jt4fTECkogn358wQLzKcG0wPZJnFxdBpqKHEKrkJXMVGcRcOEcKKoZrpNY_BX5_8NvdwOxxbDIDyREZWG47awXz4102SEB8mwe0VaxC4OeSYsEdUt6Jtgf_6UBK8IAvaiRqWW3TmjENg.jpg"
+      ],
+      "text": "⭕️⁨ ⭕️اطلاعیهٔ چارسوی سیزدهم\n\n        ⭕️ویژه‌نامهٔ در انتظار گودو⭕️ \n\nاین شماره، شمارهٔ سیزدهم است و قرار گذاشتیم دربارهٔ «در انتظار گودو» حرف بزنیم. بخش آزاد هم مثل همیشه سرِ جایش هست؛ بخشی که این بار، بیش از همیشه، پر و پیمان است.\nمثل شمارهٔ قبل، مصاحبه‌‌هایی داریم؛ نمایشنامه‌ای از علیرضا کوشک جلالی؛ و چار‌سوی داستان هم پر خواهد بود از داستان‌های خوب و خواندنی. پرونده‌ای را هم به خسرو حکیم‌رابط اختصاص داده‌ایم که امیدواریم به بار بنشیند.\nاگر مطلبی دارید و دوست دارید همراه ما باشید، آن را برایمان ایمیل کنید. از طریق همان ایمیل با شما در تماس خواهیم بود.\nارادت و مهر\n\n#فصلنامه_پیام_چارسو⁩\n#سایت_خبر\n\n@charsoopub"
+    }
+  }
 }
